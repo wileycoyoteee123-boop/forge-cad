@@ -1,0 +1,24 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.eggs/
+.pytest_cache/
+.mypy_cache/
+.venv/
+venv/
+env/
+
+# forge-cad output
+output/
+*.stp
+*.msh
+*.ngmesh
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/
+*.swp

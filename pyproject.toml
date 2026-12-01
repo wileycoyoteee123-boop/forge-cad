@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "forge-cad"
+version = "0.1.0"
+description = "Open-source, AI-first CAD suite: parametric CAD + electrical + FEA, chat-driven."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "MIT" }
+authors = [{ name = "Wiley Scott", email = "wileycoyoteee123@gmail.com" }]
+keywords = ["cad", "fea", "eda", "engineering", "ai", "parametric"]
+
+# Lightweight, reliable core (runs everywhere). The headline
+# "missing-parameter" engine needs only these at runtime.
+dependencies = [
+    "networkx>=3.0",
+    "sympy>=1.12",
+    "scipy>=1.10",
+    "ortools>=9.7",
+    "pydantic>=2.5",
+]
+
+[project.optional-dependencies]
+# Heavy, optional backends. Installed on demand; the package runs without them.
+cad = ["build123d>=0.6", "cadquery>=2.4"]
+fea = ["gmsh>=4.12", "py-fatigue"]
+ecad = ["skidl>=0.22"]
+orchestration = ["litellm>=1.40"]
+all = ["forge-cad[cad,fea,ecad,orchestration]"]
+
+[project.scripts]
+forge = "forge_cad.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+forge_cad = ["py.typed"]
