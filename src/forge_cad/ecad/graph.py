@@ -17,6 +17,7 @@ class Pin:
     component: str
     kind: str = "signal"      # signal, power, ground, net
     net: str = None
+    net_kind: str = "signal"  # the electrical kind of this pin's net
     direction: str = "i"       # input/output (for hierarchy)
 
 
@@ -47,6 +48,38 @@ class Schematic:
     def net_of(self, component: str, pin: str) -> str:
         key = component + "." + pin
         return self.pins[key].net if key in self.pins else None
+
+    def join(self, key_a: str, key_b: str) -> None:
+        """Connect two pins (across components) onto the same net (union).
+
+        Merges the two nets: every pin on key_b's net is re-labelled onto
+        key_a's net. O(n) per call, fine for schematic-sized graphs. Does NOT
+        rewrite the kind label; use set_net_kind for that.
+        """
+        pa, pb = self.pins.get(key_a), self.pins.get(key_b)
+        if pa is None or pb is None:
+            raise KeyError(f"no such pin: {key_a} / {key_b}")
+        na, nb = pa.net, pb.net
+        if na == nb:
+            return
+        for pin in self.pins.values():
+            if pin.net == nb:
+                pin.net = na
+        pa.net = na
+
+    def join_net(self, key_a: str, key_b: str) -> None:
+        """Alias kept for the CLI wiring helpers (two-pin union)."""
+        self.join(key_a, key_b)
+
+    def set_net_kind(self, key: str, kind: str) -> None:
+        """Label the net a given pin belongs to (ground/power/signal)."""
+        pin = self.pins.get(key)
+        if pin is None:
+            raise KeyError(key)
+        pin.net_kind = kind
+        for other in self.pins.values():
+            if other.net == pin.net:
+                other.net_kind = kind
 
     def connected(self, a: tuple, b: tuple) -> bool:
         """True if pin a and pin b share a net."""
